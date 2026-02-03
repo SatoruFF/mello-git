@@ -1,52 +1,52 @@
 # Mello Git
 
-Простой и красивый десктопный клиент для Git на [Wails](https://wails.io) + React.
+A simple, beautiful desktop Git client built with [Wails](https://wails.io) + React.
 
 ![Mello Git](https://img.shields.io/badge/Mello-Git-e8a84a?style=flat-square)
 
-## Возможности
+## Features
 
-- Открытие репозитория по пути
-- Просмотр текущей ветки и списка веток
-- Список изменённых файлов (статус: M, A, D, new)
-- Просмотр diff по выбранному файлу
-- Stage / Unstage файлов
-- Создание коммита с сообщением
-- История последних коммитов в сайдбаре
+- Open a repository by path
+- View current branch and branch list
+- List changed files (status: M, A, D, new)
+- View diff for the selected file
+- Stage / Unstage files
+- Create commits with a message
+- Recent commit history in the sidebar
 
-## Требования
+## Requirements
 
 - Go 1.22+
 - Node.js 18+
-- Git (системный)
-- Для сборки под macOS: Xcode Command Line Tools
+- Git (system)
+- For building on macOS: Xcode Command Line Tools
 - Wails CLI v2.11+ (`go install github.com/wailsapp/wails/v2/cmd/wails@latest`)
 
-## Разработка
+## Development
 
 ```bash
-# Установка зависимостей фронтенда
+# Install frontend dependencies
 cd frontend && npm install && cd ..
 
-# Запуск в режиме разработки (hot reload)
+# Run in development mode (hot reload)
 wails dev
 ```
 
-## Сборка
+## Build
 
 ```bash
 cd frontend && npm run build && cd ..
 wails build
 ```
 
-Готовое приложение появится в `build/bin/`.
+The built app will be in `build/bin/`.
 
-## Структура проекта
+## Project structure
 
-- `main.go`, `app.go` — Go-бэкенд (Wails + вызовы git через CLI)
+- `main.go`, `app.go` — Go backend (Wails + git CLI calls)
 - `frontend/` — React + TypeScript + Vite
-- Биндинги в `frontend/wailsjs/` генерируются командой `wails generate module`
+- Bindings in `frontend/wailsjs/` are generated with `wails generate module`
 
-## Лицензия
+## License
 
 MIT
