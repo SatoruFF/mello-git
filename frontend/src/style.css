@@ -1,0 +1,45 @@
+:root {
+  --bg: #16151a;
+  --bg-card: #1e1d23;
+  --bg-input: #25242b;
+  --border: #2d2c34;
+  --text: #e8e4df;
+  --text-muted: #8a8694;
+  --accent: #e8a84a;
+  --accent-dim: #c4923d;
+  --success: #6bcf7f;
+  --danger: #e07a7a;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: "Outfit", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+input, textarea {
+  font-family: var(--font);
+}
