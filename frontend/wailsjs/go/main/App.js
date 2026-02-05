@@ -14,6 +14,10 @@ export function GetDiff(arg1) {
   return window['go']['main']['App']['GetDiff'](arg1);
 }
 
+export function GetGraphData(arg1) {
+  return window['go']['main']['App']['GetGraphData'](arg1);
+}
+
 export function GetLog(arg1) {
   return window['go']['main']['App']['GetLog'](arg1);
 }

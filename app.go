@@ -145,6 +145,24 @@ type GetLogEntry struct {
 	Date   string `json:"date"`
 }
 
+// GraphCommit represents a commit in the graph
+type GraphCommit struct {
+	Hash     string   `json:"hash"`
+	ShortHash string  `json:"shortHash"`
+	Msg      string   `json:"msg"`
+	Author   string   `json:"author"`
+	Date     string   `json:"date"`
+	Parents  []string `json:"parents"`
+	Branch   string   `json:"branch,omitempty"`
+	IsHead   bool     `json:"isHead"`
+}
+
+// GraphData contains commits and branch information for visualization
+type GraphData struct {
+	Commits []GraphCommit `json:"commits"`
+	Branches []string     `json:"branches"`
+}
+
 // GetLog returns last n commits
 func (a *App) GetLog(n int) ([]GetLogEntry, error) {
 	if a.repoPath == "" {
@@ -210,4 +228,101 @@ func (a *App) Commit(message string) (string, error) {
 		return "", fmt.Errorf("commit message is empty")
 	}
 	return a.git("commit", "-m", message)
+}
+
+// GetGraphData returns commit graph data with parent relationships
+func (a *App) GetGraphData(limit int) (GraphData, error) {
+	if a.repoPath == "" {
+		return GraphData{}, fmt.Errorf("no repository open")
+	}
+	if limit <= 0 {
+		limit = 50
+	}
+
+	// Get current HEAD
+	headHash, _ := a.git("rev-parse", "HEAD")
+	// currentBranch, _ := a.git("rev-parse", "--abbrev-ref", "HEAD")
+
+	// Get all branches
+	branches, err := a.GetBranches()
+	if err != nil {
+		branches = []string{}
+	}
+
+	// Get commits with parents: %H (full hash), %P (parent hashes), %s (subject), %an (author), %ci (date)
+	out, err := a.git("log", "-n", fmt.Sprintf("%d", limit), "--all", "--format=%H%x00%P%x00%s%x00%an%x00%ci%x00%d")
+	if err != nil {
+		return GraphData{}, err
+	}
+
+	var commits []GraphCommit
+	lines := strings.Split(out, "\n")
+	
+	for _, line := range lines {
+		if line == "" {
+			continue
+		}
+		parts := strings.Split(line, "\x00")
+		if len(parts) < 5 {
+			continue
+		}
+
+		hash := parts[0]
+		parentsStr := parts[1]
+		msg := parts[2]
+		author := parts[3]
+		date := parts[4]
+		branchRef := ""
+		if len(parts) > 5 {
+			branchRef = parts[5]
+		}
+
+		// Extract branch name from refs (e.g., " (HEAD -> main, origin/main)")
+		branch := ""
+		if strings.Contains(branchRef, "HEAD ->") {
+			refParts := strings.Split(branchRef, "HEAD ->")
+			if len(refParts) > 1 {
+				branchPart := strings.TrimSpace(refParts[1])
+				if idx := strings.Index(branchPart, ","); idx > 0 {
+					branch = strings.TrimSpace(branchPart[:idx])
+				} else {
+					branch = strings.TrimSpace(branchPart)
+				}
+			}
+		}
+
+		// Parse parents
+		var parents []string
+		if parentsStr != "" {
+			parentHashes := strings.Fields(parentsStr)
+			for _, p := range parentHashes {
+				if len(p) >= 7 {
+					parents = append(parents, p[:7])
+				}
+			}
+		}
+
+		shortHash := hash
+		if len(hash) >= 7 {
+			shortHash = hash[:7]
+		}
+
+		isHead := hash == headHash
+
+		commits = append(commits, GraphCommit{
+			Hash:      hash,
+			ShortHash: shortHash,
+			Msg:       msg,
+			Author:    author,
+			Date:      date[:10],
+			Parents:   parents,
+			Branch:    branch,
+			IsHead:    isHead,
+		})
+	}
+
+	return GraphData{
+		Commits: commits,
+		Branches: branches,
+	}, nil
 }

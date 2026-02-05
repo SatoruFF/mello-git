@@ -1,0 +1,69 @@
+{
+  "name": "mello-git-graph",
+  "displayName": "Mello Git Graph",
+  "description": "Beautiful Git graph visualization for VS Code",
+  "version": "0.1.0",
+  "publisher": "mello-git",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onCommand:melloGit.openGraph"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "melloGit.openGraph",
+        "title": "Open Git Graph",
+        "icon": {
+          "light": "resources/icon-light.svg",
+          "dark": "resources/icon-dark.svg"
+        }
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "melloGitGraph",
+          "name": "Git Graph",
+          "when": "gitOpenRepositoryCount > 0"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "melloGit.openGraph",
+          "when": "view == melloGitGraph",
+          "group": "navigation"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "melloGit.openGraph",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "build:frontend": "cd ../frontend && npm run build",
+    "build:all": "npm run build:frontend && npm run compile"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0",
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {}
+}

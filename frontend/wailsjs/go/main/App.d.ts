@@ -8,6 +8,8 @@ export function GetBranches():Promise<Array<string>>;
 
 export function GetDiff(arg1:string):Promise<string>;
 
+export function GetGraphData(arg1:number):Promise<main.GraphData>;
+
 export function GetLog(arg1:number):Promise<Array<main.GetLogEntry>>;
 
 export function GetRepoPath():Promise<string>;
